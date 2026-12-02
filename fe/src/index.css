@@ -5,6 +5,9 @@
 @import "tw-animate-css";
 @import "./styles/genesis-fonts.css";
 
+/* Match Tailwind dark utilities to the app toggle, not the OS preference. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 html {
   scroll-behavior: smooth;
 }
@@ -919,3 +922,19 @@ html.dark header, html.dark footer, header, footer { background: var(--g5-surfac
  .g5-header > div:first-child { justify-content: center; }
  .g5-header nav a, .g5-header nav button { padding: .5rem .8rem; }
 }
+
+/* Explicit foreground/background pairs for small controls and counters. */
+.g5-language-switcher {
+  background: var(--g5-surface);
+  color: var(--g5-ink);
+  border-color: var(--g5-line);
+}
+.g5-language-switcher button { background: transparent; color: var(--g5-ink); }
+.g5-language-switcher button[aria-pressed="true"] {
+  background: var(--g5-ink);
+  color: var(--g5-surface);
+}
+.g5-language-switcher button[aria-pressed="false"]:hover { background: var(--g5-line); }
+.g5-language-switcher button:focus-visible { outline: 2px solid var(--g5-accent); outline-offset: 2px; }
+.g5-unit-count { background: var(--g5-ink); color: var(--g5-surface); }
+.g5-unit-count-value { background: var(--g5-surface); color: var(--g5-ink); }

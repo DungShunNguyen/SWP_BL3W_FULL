@@ -208,10 +208,10 @@ export default function CustomerHome() {
           <div className="space-y-4">
             {/* Results Pill Count */}
             <div className="flex items-center justify-between">
-              <div className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900">
+              <div className="g5-unit-count inline-flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-bold shadow-xs">
                 <span className="material-symbols-outlined text-[16px]">view_carousel</span>
                 <span>{label("Kho khả dụng", "Available Units")}</span>
-                <span className="rounded-full bg-white/20 dark:bg-zinc-800 px-2 py-0.5 text-[11px]">
+                <span className="g5-unit-count-value rounded-full px-2 py-0.5 text-[11px]">
                   {slides.length}
                 </span>
               </div>
