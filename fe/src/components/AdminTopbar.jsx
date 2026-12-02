@@ -1,20 +1,14 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, ChevronDown, Box, Boxes, Users, History, CircleDollarSign } from "lucide-react";
+import { Menu, ChevronDown, Box } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeSwitcher from "./ThemeSwitcher";
 
-const adminNavigation = {
-  "admin-overview": ["Dashboard", Box],
-  "admin-facilities": ["Facilities", Boxes],
-  "admin-users": ["Users & Roles", Users],
-  "admin-audit-log": ["Audit & Logs", History],
-  "admin-pricing": ["Pricing", CircleDollarSign],
-};
+
 
 export default function AdminTopbar({
-  profile, pageTitle, navGroups = [], activeId, onToggleMobileSidebar, logout }) {
+  profile, pageTitle, onToggleMobileSidebar, logout }) {
   const navigate = useNavigate();
   const { t, formatDate } = useLanguage();
   const [profileOpen, setProfileOpen] = useState(false);
@@ -69,20 +63,7 @@ export default function AdminTopbar({
         )}
       </div>
 
-      {profile?.isAdmin && (
-        <nav className="reference-nav" aria-label="Admin navigation">
-          {navGroups.flatMap((group) => group.items).map((item) => {
-            const [fallbackLabel, Icon] = adminNavigation[item.id] || [item.label, Box];
-            const label = item.label || fallbackLabel;
-            return (
-              <Link key={item.id} to={item.to} aria-current={activeId === item.id ? "page" : undefined}>
-                <Icon size={19} strokeWidth={1.5} />
-                <span>{label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      )}
+      {profile?.isAdmin && <span className="admin-current-task">{pageTitle}</span>}
 
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         {!profile?.isAdmin && (
