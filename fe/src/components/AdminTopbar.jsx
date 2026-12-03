@@ -1,6 +1,7 @@
+import { BrandMark } from "./BrandLogo";
 import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, ChevronDown, Box } from "lucide-react";
+import { Menu, ChevronDown } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeSwitcher from "./ThemeSwitcher";
@@ -51,8 +52,8 @@ export default function AdminTopbar({
         </button>
         {profile?.isAdmin ? (
           <Link to="/admin-overview" className="reference-brand">
-            <Box size={24} strokeWidth={2.2} />
-            <span>G5<span className="reference-brand-detail">_StorageFlexible</span></span>
+            <BrandMark />
+            <span>GoBox</span>
           </Link>
         ) : (
           <div className="flex min-w-0 items-center">

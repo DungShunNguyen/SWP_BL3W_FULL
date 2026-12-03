@@ -4,6 +4,7 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useStorageDetail } from "../hooks/useStorageDetail";
 import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../context/LanguageContext";
+import { isStockPhoto } from "../constants/assets";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageBackground from "../components/PageBackground";
@@ -226,13 +227,22 @@ export default function CustomerStorageDetail() {
               {/* Photos & Upgraded Floor Plan Grid */}
               <div className="mt-5 border-t border-slate-100 pt-4 dark:border-zinc-800">
                 <div className="text-xs font-bold text-slate-900 dark:text-zinc-100 mb-3">
-                  {label("Hình ảnh thực tế & Sơ đồ vị trí ô kho", "Photos & Floor Route to Unit")}
+                  {label("Hình ảnh & Sơ đồ vị trí ô kho", "Photos & Floor Route to Unit")}
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {/* Photo 1: Unit Real Photo */}
                   <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-zinc-800">
-                    <div className="g5-photo-pending h-48 w-full" role="img" aria-label={`Unit ${unit.unitCode}: Unknown`}>Unknown</div>
+                    {unit.image ? (
+                      <img src={unit.image} alt={`Unit ${unit.unitCode}`} loading="lazy" className="h-48 w-full object-cover" />
+                    ) : (
+                      <div className="g5-photo-pending h-48 w-full" role="img" aria-label={`Unit ${unit.unitCode}: Unknown`}>Unknown</div>
+                    )}
+                    {isStockPhoto(unit.image) && (
+                      <div className="absolute top-2 right-2 rounded bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
+                        {label("Ảnh minh họa", "Illustrative photo")}
+                      </div>
+                    )}
                     <div className="absolute bottom-2 left-2 rounded bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs">
                       {unit.unitCode} ({dimensionStr})
                     </div>

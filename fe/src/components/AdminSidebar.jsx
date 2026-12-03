@@ -1,3 +1,4 @@
+import BrandLogo from "./BrandLogo";
 import { useLanguage } from "../context/LanguageContext";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
@@ -34,7 +35,7 @@ export default function AdminSidebar({
           onClick={onClose}
           className="block text-base font-bold text-white no-underline tracking-tight"
         >
-          G5 _StorageFlexible
+          <BrandLogo />
         </Link>
       </div>
 

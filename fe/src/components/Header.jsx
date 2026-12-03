@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../context/LanguageContext";
 import { useSignalR } from "../context/SignalRContext";
+import BrandLogo from "./BrandLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeSwitcher from "./ThemeSwitcher";
 import { ADMIN_ROLES, CUSTOMER_ROLES, MANAGER_ROLES, STAFF_ROLES, hasAnyRole } from "../constants/roles";
@@ -57,13 +58,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 lg:px-6">
         <div className="flex items-center gap-6">
           <Link to="/home" className="flex items-center gap-2.5 transition hover:opacity-90">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-xs">
-              <span className="material-symbols-outlined text-[20px]">warehouse</span>
-            </div>
-            <span className="text-[19px] tracking-tight">
-              <span className="font-black text-zinc-900 dark:text-zinc-100">G5</span>
-              <span className="font-bold text-zinc-600 dark:text-zinc-400">_StorageFlexible</span>
-            </span>
+            <BrandLogo />
           </Link>
 
         </div>

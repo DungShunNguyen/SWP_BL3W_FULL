@@ -5,7 +5,8 @@ import { useLanguage } from "../context/LanguageContext";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageBackground from "../components/PageBackground";
-import { CoverflowCarousel } from "../components/ui/coverflow-carousel";
+import UnitShowcase from "../components/UnitShowcase";
+import { HomeHero, HomeReasons, HomeSteps, HomeSizes, UnitsHeading, HomeFacilities, HomeFaq } from "../components/HomeSections";
 import CustomSelect from "../components/ui/CustomSelect";
 
 export default function CustomerHome() {
@@ -26,6 +27,8 @@ export default function CustomerHome() {
     locations,
     storageTypes,
     filteredUnits,
+    allUnits,
+    allFacilities,
     loading,
     error,
     handleSelectUnit,
@@ -46,7 +49,7 @@ export default function CustomerHome() {
       const cleanDimension = (u.dimension || `${u.length || 2}m × ${u.width || 1.5}m`).replace(/\s*\([^)]*m[2²][^)]*\)/gi, "").trim();
 
       return {
-        src: "", // Warehouse photo pending: keep Unknown until supplied.
+        src: u.image,
         alt: `Unit ${u.unitCode} - ${u.facilityName}`,
         title: `${label("Ô kho", "Unit")} ${u.unitCode}`,
         subtitle: `${u.facilityName} • ${u.floor || label("Tầng 1", "Floor 1")}`,
@@ -55,7 +58,7 @@ export default function CustomerHome() {
             <span className="rounded-lg border border-white/20 bg-black/70 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs">
               {cleanCategoryName}
             </span>
-            <span className="rounded-lg border border-white/20 bg-[#355d43] px-2 py-0.5 text-[10px] font-extrabold text-white backdrop-blur-xs shadow-xs">
+            <span className="rounded-lg border border-white/20 bg-[#3f6593] px-2 py-0.5 text-[10px] font-extrabold text-white backdrop-blur-xs shadow-xs">
               {areaText}
             </span>
           </div>
@@ -84,19 +87,10 @@ export default function CustomerHome() {
       <PageBackground />
       <Header active="rent" subtitle="Smart Self Storage" />
 
+      <HomeHero label={label} units={allUnits} facilityCount={locations.length - 1} typeCount={storageTypes.length - 1} />
+
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 space-y-6">
-        {/* Hero Title & Subtitle */}
-        <div className="g5-home-heading max-w-2xl">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-100">
-            {label("Tìm & Đặt thuê ô kho thông minh", "Find & Book Your Storage Unit")}
-          </h1>
-          <p className="mt-1.5 text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-            {label(
-              "Hệ thống kho bảo quản an toàn, kiểm soát nhiệt độ thông minh và mở khóa bằng mã PIN cá nhân 24/7.",
-              "Secure self storage with smart preservation control and 24/7 keyless personal PIN access."
-            )}
-          </p>
-        </div>
+        <UnitsHeading label={label} />
 
         {/* Unified Search + Filter Bar (Zero Gap to Carousel) */}
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 space-y-3">
@@ -217,7 +211,7 @@ export default function CustomerHome() {
               </div>
             </div>
 
-            {/* 3D Coverflow Carousel Section */}
+            {/* Featured unit and thumbnails */}
             {slides.length === 0 ? (
               <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
                 <span className="material-symbols-outlined text-[44px] text-slate-300 dark:text-zinc-600">
@@ -242,15 +236,10 @@ export default function CustomerHome() {
               </div>
             ) : (
               <div className="rounded-2xl border border-slate-200 bg-gradient-to-b from-white to-slate-50/50 p-2 sm:p-6 shadow-xs dark:border-zinc-800 dark:from-zinc-900 dark:to-zinc-950">
-                <CoverflowCarousel
-                  className="g5-carousel"
+                <UnitShowcase
                   slides={slides}
+                  label={label}
                   bookNowText={label("Đặt thuê ô kho này", "Book this unit now")}
-                  showCaption
-                  showCaptionDetails={true}
-                  showNavigation={true}
-                  showPagination={true}
-                  cardWidth="clamp(220px, 26vw, 320px)"
                   onSelectSlide={(slide) => {
                     if (slide.unitData) {
                       handleSelectUnit(slide.unitData);
@@ -261,6 +250,12 @@ export default function CustomerHome() {
             )}
           </div>
         )}
+
+        <HomeSizes label={label} units={allUnits} ready={!loading && !error} />
+        <HomeSteps label={label} />
+        <HomeReasons label={label} />
+        <HomeFacilities label={label} facilities={allFacilities} formatCurrency={formatCurrency} />
+        <HomeFaq label={label} />
       </main>
 
       <Footer />
