@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import ShelfIllustration from "./ShelfIllustration";
 import HeroDelivery from "./HeroDelivery";
 import heroDay from "../assets/hero-scene-day.svg";
@@ -9,7 +10,7 @@ import { getStorageUnitPhoto } from "../constants/assets";
 function SectionHeading({ eyebrow, title, text }) {
   return (
     <div className="g5-section-heading">
-      <p className="g5-eyebrow">{eyebrow}</p>
+      {eyebrow && <p className="g5-eyebrow">{eyebrow}</p>}
       <h2>{title}</h2>
       {text && <p>{text}</p>}
     </div>
@@ -28,8 +29,8 @@ export function HomeHero({ label, units, facilityCount, typeCount }) {
         <img className="g5-scene-art g5-night" src={heroNight} alt="" />
         <HeroDelivery />
         <div className="g5-hero-links">
-          <a href="#units" className="g5-cta">{label("Xem kho còn trống", "See available units")}</a>
-          <a href="#sizes" className="g5-cta g5-cta-light">{label("Kích thước kho", "Unit sizes")}</a>
+          <Link to="/unknown-storage" className="g5-cta">{label("Xem kho còn trống", "See available units")}</Link>
+          <a href="#sizes" className="g5-cta g5-cta-light">{label("Dịch vụ lưu kho", "Storage services")}</a>
         </div>
       </div>
       <div className="g5-intro">
@@ -52,9 +53,9 @@ export function HomeHero({ label, units, facilityCount, typeCount }) {
               {facilityCount > 0 && <li><strong>{facilityCount}</strong> {label("cơ sở còn chỗ", "facilities with space")}</li>}
               {typeCount > 0 && <li><strong>{typeCount}</strong> {label("loại kho còn trống", "unit types available")}</li>}
             </ul>
-            <a href="#units" className="g5-cta">
+            <Link to="/unknown-storage" className="g5-cta">
               {label("Đặt kho ngay", "Book now")} <span aria-hidden="true">→</span>
-            </a>
+            </Link>
           </div>
           <ShelfIllustration
             title={label("Kệ thùng hàng với hai nhân viên kiểm và chuyển hàng", "Storage rack with two workers checking and moving boxes")}
@@ -122,11 +123,10 @@ export function HomeSizes({ label, units, ready }) {
   return (
     <section id="sizes">
       <SectionHeading
-        eyebrow={label("Kích thước kho", "Unit sizes")}
-        title={label("Tìm kích thước phù hợp", "Find the right size")}
+        title={label("Dịch vụ lưu kho chuyên nghiệp", "Professional storage services")}
         text={label(
-          "Ảnh minh họa. Số ô trống được cập nhật theo hệ thống.",
-          "Illustrative photos. Availability comes from the live system."
+          "Chúng tôi sở hữu mô hình lưu trữ đa dạng, bảo đảm đáp ứng mọi trải nghiệm của quý khách",
+          "Our diverse storage options are designed to meet all your storage needs."
         )}
       />
       <div className="g5-sizes">

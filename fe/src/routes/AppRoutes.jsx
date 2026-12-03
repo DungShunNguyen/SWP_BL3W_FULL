@@ -13,6 +13,8 @@ import { useAuth } from "../hooks/useAuth";
 import CustomerHome from "../pages/CustomerHome";
 import AuthScene from "../pages/AuthScene";
 
+const CustomerStorageBooking = lazy(() => import("../pages/CustomerStorageBooking"));
+
 // Lazy-loaded customer routes (code-split on demand)
 const CustomerStorageDetail = lazy(() => import("../pages/CustomerStorageDetail"));
 const CustomerBilling = lazy(() => import("../pages/CustomerBilling"));
@@ -96,6 +98,7 @@ function AppRoutes() {
           {/* Public customer browsing */}
           <Route element={<CustomerLayouts />}>
             <Route path="/home" element={<RoleAwareHome />} />
+            <Route path="/unknown-storage" element={<CustomerStorageBooking />} />
             <Route path="/storage-detail" element={<CustomerStorageDetail />} />
             <Route path="/support" element={<CustomerSupport />} />
 

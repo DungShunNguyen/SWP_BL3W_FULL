@@ -177,7 +177,7 @@ main form .relative > .material-symbols-outlined.pointer-events-none { z-index: 
 .g5-steps li { padding-top: 1rem; border-top: 2px solid var(--g5-line); }
 .g5-steps span { font-size: 44px; font-weight: 300; line-height: 1.2; color: var(--g5-accent); }
 .g5-sizes article { overflow: hidden; border-radius: 24px; background: var(--g5-surface); border: 1px solid var(--g5-line); }
-.g5-sizes img { width: 100%; height: 140px; object-fit: cover; }
+.g5-sizes img { display: block; width: 100%; height: clamp(280px, 28vw, 420px); object-fit: cover; }
 .g5-sizes article > div { padding: 1rem 1.1rem 1.25rem; }
 .g5-sizes strong { font-size: 24px; font-weight: 300; color: var(--g5-ink); }
 .g5-faq details { border-bottom: 1px solid var(--g5-line); padding: 1rem 0; }
@@ -390,3 +390,23 @@ html:not(.dark) .admin-shell:not(.admin-task-shell) .admin-task-sidebar :is(.g5-
 @keyframes s-trolley { 0%, 10% { transform: none; } 45%, 60% { transform: translateX(-95px); } 95%, 100% { transform: none; } }
 @keyframes s-clipboard { 0%, 55%, 100% { transform: none; } 75% { transform: rotate(-10deg); } }
 @media (prefers-reduced-motion: reduce) { .s-trolley, .s-clipboard { animation: none; } .g5-shelf * { transition: none; } }
+
+/* Storage services heading */
+#sizes > .g5-section-heading {
+  text-align: center;
+  margin-bottom: 2.75rem;
+}
+#sizes > .g5-section-heading h2 {
+  font-family: "IBM Plex Sans Variable", sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+}
+#sizes > .g5-section-heading > p {
+  max-width: 760px;
+  margin: .75rem auto 0;
+  font-size: clamp(15px, 1.4vw, 18px);
+  font-weight: 400;
+  line-height: 1.6;
+}

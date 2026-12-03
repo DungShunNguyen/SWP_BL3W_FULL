@@ -9,7 +9,7 @@ import ThemeSwitcher from "./ThemeSwitcher";
 import { ADMIN_ROLES, CUSTOMER_ROLES, MANAGER_ROLES, STAFF_ROLES, hasAnyRole } from "../constants/roles";
 
 const NAV_DEFINITIONS = [
-  { key: "rent", labelKey: "nav.rent", fallback: "Rent a Unit", to: "/home", style: "soft" },
+  { key: "rent", labelKey: "nav.rent", fallback: "Rent a Unit", to: "/unknown-storage", style: "soft" },
   { key: "my-units", labelKey: "nav.my_units", fallback: "My Units", to: "/my-units", style: "soft" },
   { key: "access", labelKey: "nav.pin_code", fallback: "PIN Code", to: "/access-control", style: "hard" },
 ];
