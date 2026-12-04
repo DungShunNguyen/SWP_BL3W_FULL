@@ -14,7 +14,7 @@ const defaultApiBaseUrl = isLocalHost
 
 export const appConfig = Object.freeze({
   api: Object.freeze({
-    baseUrl: import.meta.env.VITE_API_URL || defaultApiBaseUrl,
+    baseUrl: import.meta.env.DEV ? "/api" : import.meta.env.VITE_API_URL || defaultApiBaseUrl,
     timeoutMs: Number.isFinite(rawTimeout) && rawTimeout > 0 ? rawTimeout : 30000,
   }),
   app: Object.freeze({
