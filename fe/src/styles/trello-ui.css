@@ -91,7 +91,9 @@ html.dark .g5-header nav button { background: #1C2B41 !important; color: #85B8FF
 .g5-header a[href$="/login"], .g5-header a[href$="/register"] { border-radius: 6px !important; padding: .6rem 1rem; font-size: 14px; font-weight: 500; }
 .g5-header a[href$="/register"] { background: var(--ds-primary) !important; color: #fff !important; box-shadow: none; }
 .g5-header a[href$="/register"]:hover { background: var(--ds-primary-hover) !important; }
-.g5-header a[href$="/login"]:hover { background: var(--ds-list) !important; }
+.g5-header a[href$="/login"]:not(.booking-cta):hover { background: var(--ds-list) !important; }
+.g5-header a.booking-cta { background: var(--ds-primary); color: #fff; }
+.g5-header a.booking-cta:hover { background: var(--ds-primary-hover) !important; }
 .g5-mark-box { fill: var(--ds-primary); }
 .g5-logo-text small { color: var(--g5-muted); }
 

@@ -25,7 +25,7 @@ export default function CustomerHome() {
         <HomeFacilities label={label} facilities={allFacilities} formatCurrency={formatCurrency} selection={facilitySelection} onSelect={setFacilitySelection} />
         <HomeFaq label={label} facilities={allFacilities} onSelectFacility={(id) => setFacilitySelection({ city: "", selectedId: id })} />
       </main>
-      <Footer />
+      <Footer expanded />
     </div>
   );
 }

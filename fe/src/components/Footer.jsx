@@ -27,7 +27,7 @@ function Column({ title, links }) {
   );
 }
 
-function Footer() {
+function Footer({ expanded = false }) {
   const { t, lang } = useLanguage();
   const label = (vi, en) => (lang === "vi" ? vi : en);
 
@@ -79,7 +79,7 @@ function Footer() {
 
   return (
     <footer className="ds-footer bg-ds-navy text-white">
-      <div className="mx-auto grid max-w-[1280px] gap-12 px-6 pb-12 pt-16 lg:grid-cols-[minmax(0,1.3fr)_repeat(4,minmax(0,1fr))] lg:gap-10">
+      {expanded && <div className="mx-auto grid max-w-[1280px] gap-12 px-6 pb-12 pt-16 lg:grid-cols-[minmax(0,1.3fr)_repeat(4,minmax(0,1fr))] lg:gap-10">
         {/* Brand + contact */}
         <div className="flex flex-col gap-6">
           <a href={siteUrl("/home")} className="flex items-center gap-3 text-white" aria-label="GoBox">
@@ -113,7 +113,7 @@ function Footer() {
             <Column key={col.title} title={col.title} links={col.links} />
           ))}
         </div>
-      </div>
+      </div>}
 
       {/* Bottom bar */}
       <div className="border-t border-[#2C4A7A]">
