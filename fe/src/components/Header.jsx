@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../context/LanguageContext";
 import { useSignalR } from "../context/SignalRContext";
 import { appUrl, siteUrl } from "../config/portals";
-import PublicAccount from "./PublicAccount";
 import BrandLogo from "./BrandLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeSwitcher from "./ThemeSwitcher";
+import AuthMenu from "./auth/AuthMenu";
 import { ADMIN_ROLES, CUSTOMER_ROLES, MANAGER_ROLES, STAFF_ROLES, hasAnyRole } from "../constants/roles";
 
 const NAV_DEFINITIONS = [
@@ -21,13 +21,8 @@ const MARKETING_NAV = [
   { to: "#about", vi: "Về GoBox", en: "About GoBox" },
   { to: "#storage-ideas", vi: "Giải pháp lưu trữ", en: "Storage solutions" },
   { to: "#locations", vi: "Hệ thống kho", en: "Locations" },
-  { to: "#faq", vi: "Hỏi đáp", en: "FAQ" },
+  { to: "/contact", vi: "Liên hệ", en: "Contact", page: true },
 ];
-
-const ACTIVE_CLASS = {
-  soft: "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-semibold",
-  hard: "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-semibold",
-};
 
 // Shared top navigation bar used by customer and staff portals.
 function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
@@ -35,9 +30,105 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
   const { t, lang } = useLanguage();
   const { subscribe } = useSignalR();
   const navigate = useNavigate();
-  const isMarketing = useLocation().pathname === "/home";
+  const location = useLocation();
+  // Public marketing pages share the marketing header (section menu, account popup).
+  const isHome = location.pathname === "/home";
+  const isMarketing = isHome || location.pathname === "/contact";
   const [menuOpen, setMenuOpen] = useState(false);
   const [liveNotice, setLiveNotice] = useState(null);
+  const headerRef = useRef(null);
+  const [activeSection, setActiveSection] = useState("");
+  const navLockRef = useRef(0); // while a menu-triggered scroll runs, keep the clicked item highlighted
+
+  // Marketing page: header is sticky, so anchor jumps must stop below it.
+  useEffect(() => {
+    if (!isMarketing || !headerRef.current) return undefined;
+    const root = document.documentElement;
+    const apply = () => { root.style.scrollPaddingTop = `${headerRef.current?.offsetHeight || 0}px`; };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(headerRef.current);
+    return () => { ro.disconnect(); root.style.scrollPaddingTop = ""; };
+  }, [isMarketing]);
+
+  // Marketing page: highlight the menu item of the section currently on screen.
+  useEffect(() => {
+    if (!isHome) return undefined;
+    const pick = () => {
+      // +40px tolerance: anchor jumps land exactly at the header edge (plus section scroll-margin and sub-pixel rounding).
+      const offset = (headerRef.current?.offsetHeight || 0) + 40;
+      let current = "";
+      for (const item of MARKETING_NAV) {
+        if (item.page) continue;
+        const el = document.getElementById(item.to.slice(1));
+        if (el && el.getBoundingClientRect().top - offset <= 0) current = item.to;
+      }
+      // At the very bottom, the last section wins even if it is short.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+        const last = [...MARKETING_NAV].reverse().find((i) => !i.page && document.getElementById(i.to.slice(1)));
+        if (last) current = last.to;
+      }
+      setActiveSection(current);
+    };
+    pick();
+    window.addEventListener("scroll", pick, { passive: true });
+    window.addEventListener("resize", pick);
+    return () => { window.removeEventListener("scroll", pick); window.removeEventListener("resize", pick); };
+  }, [isHome]);
+
+  // Arriving on /home with a section hash (e.g. from the contact page): scroll once the page has rendered.
+  useEffect(() => {
+    if (!isHome || !location.hash) return undefined;
+    const id = location.hash.slice(1);
+    // Content above the section (images, API data) keeps loading and shifts it down,
+    // so re-align a few times until the layout settles; stop as soon as the visitor scrolls.
+    let stopped = false;
+    const stop = () => { stopped = true; };
+    const align = () => {
+      if (stopped) return;
+      const el = document.getElementById(id);
+      if (!el) return;
+      const lenis = window.__goboxLenis;
+      if (lenis) lenis.scrollTo(el, { immediate: true, force: true, offset: -16 });
+      else el.scrollIntoView();
+      setActiveSection(`#${id}`);
+    };
+    const timers = [300, 900, 1800, 3000].map((ms) => setTimeout(align, ms));
+    const events = ["wheel", "touchstart", "keydown", "mousedown"];
+    events.forEach((ev) => window.addEventListener(ev, stop, { passive: true }));
+    return () => { timers.forEach(clearTimeout); events.forEach((ev) => window.removeEventListener(ev, stop)); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHome]);
+
+  // Scroll to a home section below the sticky header. Goes through Lenis when it is running,
+  // because a native hash jump and Lenis' smooth scroll fight each other.
+  // Lenis already honours html scroll-padding-top (set above), so no extra offset is passed to it.
+  const scrollToSection = (e, hash) => {
+    const el = document.getElementById(hash.slice(1));
+    if (!el) return; // let the browser handle it
+    e.preventDefault();
+    const offset = headerRef.current?.offsetHeight || 0;
+    const lenis = window.__goboxLenis;
+    navLockRef.current = Date.now() + 1500;
+    if (lenis) lenis.scrollTo(el, { offset: -16, onComplete: () => { navLockRef.current = 0; } });
+    else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset - 16, behavior: "smooth" });
+    window.history.replaceState(null, "", hash);
+    setActiveSection(hash);
+  };
+
+  const marketingLinkProps = (item, base) => {
+    const isActive = item.page ? location.pathname === item.to : isHome && activeSection === item.to;
+    return {
+      // Section links scroll in place on /home; elsewhere they go back to /home#section.
+      href: item.page || isHome ? item.to : `/home${item.to}`,
+      onClick: (e) => {
+        if (item.page) { e.preventDefault(); navigate(item.to); return; }
+        if (isHome) scrollToSection(e, item.to);
+      },
+      "aria-current": isActive ? (item.page ? "page" : "location") : undefined,
+      className: `${base} rounded-md transition-colors ${isActive ? "font-semibold text-ds-primary" : "hover:text-ds-primary"}`,
+    };
+  };
 
   useEffect(() => {
     if (!user) return undefined;
@@ -65,7 +156,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
   const shouldHideCustomerNav = isMarketing || hideCustomerNav || (isStaffRole && (active === "ops" || active === "staff"));
 
   return (
-    <header className="g5-header relative z-50 border-b border-zinc-200/80 dark:border-zinc-800 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-md">
+    <header ref={headerRef} className={`g5-header ${isMarketing ? "sticky top-0" : "relative"} z-50 border-b border-zinc-200/80 dark:border-zinc-800 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-md`}>
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 lg:px-6">
         <div className="flex items-center gap-6">
           <Link to={siteUrl()} className="flex items-center gap-2.5 transition hover:opacity-90">
@@ -76,7 +167,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
 
         {isMarketing && (
           <nav aria-label="GoBox" className="hidden items-center gap-1 xl:flex">
-            {MARKETING_NAV.map((item) => <a key={item.to} href={item.to} className="px-2 py-2">{lang === "vi" ? item.vi : item.en}</a>)}
+            {MARKETING_NAV.map((item) => <a key={item.to} {...marketingLinkProps(item, "px-2 py-2")}>{lang === "vi" ? item.vi : item.en}</a>)}
           </nav>
         )}
 
@@ -92,19 +183,14 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                 }
               };
 
-              return item.key === active ? (
-                <button
-                  key={item.key}
-                  className={`rounded-md px-3 py-2 text-[13px] font-bold ${ACTIVE_CLASS[item.style]}`}
-                >
-                  {label}
-                </button>
-              ) : (
+              const isActive = item.key === active;
+              return (
                 <Link
                   key={item.key}
                   to={item.to}
                   onClick={handleItemClick}
-                  className="rounded-md px-3 py-2 text-[13px] font-semibold text-[#58657a] hover:text-[#0b1c30] transition"
+                  aria-current={isActive ? "page" : undefined}
+                  className={`rounded-md px-2 py-2 text-[14px] transition-colors ${isActive ? "font-semibold text-ds-primary" : "font-medium text-ds-ink hover:text-ds-primary dark:text-zinc-100"}`}
                 >
                   {label}
                 </Link>
@@ -114,25 +200,30 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
         )}
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3 text-[12px] font-semibold text-[#3a475a]">
-          {!shouldHideCustomerNav && (
-            <Link to="/support" aria-current={active === "support" ? "page" : undefined} className="hidden items-center gap-1 text-[#58657a] hover:text-[#0b1c30] lg:flex">
-              <span className="material-symbols-outlined text-[16px]">support_agent</span>
-              {t("nav.support", "Support")}
-            </Link>
+          {(isMarketing || !shouldHideCustomerNav) && (
+            <a href={appUrl("/help")} aria-current={active === "support" ? "page" : undefined} aria-label={lang === "vi" ? "Hỗ trợ" : "Help"}
+              className="flex shrink-0 items-center gap-1.5 rounded-[6px] px-2 py-2 text-[14px] font-semibold text-ds-ink transition hover:bg-ds-sunken hover:text-ds-primary dark:text-zinc-100 dark:hover:bg-zinc-800">
+              <span className="material-symbols-outlined text-[22px]" aria-hidden="true">support_agent</span>
+              <span className="hidden sm:inline">{lang === "vi" ? "Hỗ trợ" : "Help"}</span>
+            </a>
           )}
 
           {/* Central Language Switcher [ VIE | ENG ] */}
           <ThemeSwitcher />
           <LanguageSwitcher className="mx-1" />
 
-          {isMarketing ? <PublicAccount /> : user ? (
+          {isMarketing || !user ? (
+            <AuthMenu user={user} lang={lang} />
+          ) : (
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="flex items-center gap-2 rounded-full border border-[#dfe7f5] bg-white py-1 pl-1 pr-2.5 transition hover:bg-[#f8faff] cursor-pointer"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                className="flex items-center gap-2 rounded-[6px] px-2 py-1.5 text-left text-ds-ink transition hover:bg-ds-sunken dark:text-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
               >
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0b1c30] text-[12px] font-bold text-white overflow-hidden shadow-2xs">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-ds-navy text-[13px] font-bold text-white overflow-hidden">
                   {user.avatarUrl ? (
                     <img src={user.avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
                   ) : (
@@ -140,29 +231,33 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                   )}
                 </div>
                 {showUserBadge && (
-                  <div className="hidden text-left leading-tight lg:block">
-                    <div className="max-w-[130px] truncate text-[12px] font-bold text-[#0b1c30]">
+                  <div className="hidden leading-tight sm:block">
+                    <div className="max-w-[150px] truncate text-[13px] font-semibold">
                       {user.fullName || user.email?.split("@")[0]}
+                    </div>
+                    <div className="flex items-center gap-0.5 text-[12px] text-ds-muted dark:text-zinc-400">
+                      {lang === "vi" ? "Tài khoản" : "Account"}
+                      <span className={`material-symbols-outlined text-[18px] transition-transform ${menuOpen ? "rotate-180" : ""}`} aria-hidden="true">arrow_drop_down</span>
                     </div>
                   </div>
                 )}
-                <span className="material-symbols-outlined text-[15px] text-[#8996a9]">expand_more</span>
+                <span className={`text-ds-muted ${showUserBadge ? "flex sm:hidden" : "flex"}`} aria-hidden="true"><span className="material-symbols-outlined text-[18px]">arrow_drop_down</span></span>
               </button>
 
               {menuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-52 rounded-[12px] border border-[#dfe7f5] bg-white p-1.5 shadow-[0_12px_28px_rgba(15,23,42,0.1)] z-50">
+                <div role="menu" className="absolute right-0 top-full mt-2 w-60 rounded-[6px] border border-ds-hairline bg-white p-1.5 shadow-[0_8px_16px_rgba(9,30,66,0.15)] z-50 dark:border-zinc-700 dark:bg-zinc-900">
                   <div className="border-b border-[#f0f3f8] px-3 py-2">
-                    <div className="truncate text-[12px] font-bold text-[#0b1c30]">{user.fullName || "Account"}</div>
-                    <div className="truncate text-[11px] text-[#8996a9]">{user.email}</div>
+                    <div className="truncate text-[14px] font-semibold text-ds-ink dark:text-zinc-100">{user.fullName || "Account"}</div>
+                    <div className="truncate text-[12px] text-ds-muted dark:text-zinc-400">{user.email}</div>
                   </div>
 
                   <div className="py-1 border-b border-[#f0f3f8]">
                     <Link
                       to="/profile"
                       onClick={() => setMenuOpen(false)}
-                      className="flex w-full items-center gap-2 rounded-[8px] px-3 py-1.5 text-left text-[11px] font-semibold text-[#3a475a] hover:bg-[#f5f7fd] hover:text-zinc-900 dark:text-zinc-100"
+                      role="menuitem" className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-left text-[14px] font-medium text-ds-ink hover:bg-ds-sunken hover:text-ds-primary dark:text-zinc-100 dark:hover:bg-zinc-800"
                     >
-                      <span className="material-symbols-outlined text-[15px] text-zinc-900 dark:text-zinc-100">badge</span>
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">badge</span>
                       {t("nav.profile", "Hồ sơ cá nhân")}
                     </Link>
                     {isCustomerOnly && (
@@ -170,17 +265,17 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                         <Link
                           to="/my-units"
                           onClick={() => setMenuOpen(false)}
-                          className="flex w-full items-center gap-2 rounded-[8px] px-3 py-1.5 text-left text-[11px] font-semibold text-[#3a475a] hover:bg-[#f5f7fd] hover:text-zinc-900 dark:text-zinc-100"
+                          role="menuitem" className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-left text-[14px] font-medium text-ds-ink hover:bg-ds-sunken hover:text-ds-primary dark:text-zinc-100 dark:hover:bg-zinc-800"
                         >
-                          <span className="material-symbols-outlined text-[15px] text-zinc-900 dark:text-zinc-100">warehouse</span>
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">warehouse</span>
                           {t("nav.my_units", "My Units")}
                         </Link>
                         <Link
                           to="/billing"
                           onClick={() => setMenuOpen(false)}
-                          className="flex w-full items-center gap-2 rounded-[8px] px-3 py-1.5 text-left text-[11px] font-semibold text-[#3a475a] hover:bg-[#f5f7fd] hover:text-zinc-900 dark:text-zinc-100"
+                          role="menuitem" className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-left text-[14px] font-medium text-ds-ink hover:bg-ds-sunken hover:text-ds-primary dark:text-zinc-100 dark:hover:bg-zinc-800"
                         >
-                          <span className="material-symbols-outlined text-[15px] text-zinc-900 dark:text-zinc-100">receipt_long</span>
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
                           {t("nav.billing", "Invoices & Payments")}
                         </Link>
                       </>
@@ -189,9 +284,9 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                       <Link
                         to="/admin-overview"
                         onClick={() => setMenuOpen(false)}
-                        className="flex w-full items-center gap-2 rounded-[8px] px-3 py-1.5 text-left text-[11px] font-semibold text-[#3a475a] hover:bg-[#f5f7fd] hover:text-zinc-900 dark:text-zinc-100"
+                        role="menuitem" className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-left text-[14px] font-medium text-ds-ink hover:bg-ds-sunken hover:text-ds-primary dark:text-zinc-100 dark:hover:bg-zinc-800"
                       >
-                        <span className="material-symbols-outlined text-[15px] text-zinc-900 dark:text-zinc-100">dashboard</span>
+                        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
                         {t("nav.admin_dashboard", "Admin Dashboard")}
                       </Link>
                     )}
@@ -199,9 +294,9 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                       <Link
                         to="/manager-units"
                         onClick={() => setMenuOpen(false)}
-                        className="flex w-full items-center gap-2 rounded-[8px] px-3 py-1.5 text-left text-[11px] font-semibold text-[#3a475a] hover:bg-[#f5f7fd] hover:text-zinc-900 dark:text-zinc-100"
+                        role="menuitem" className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-left text-[14px] font-medium text-ds-ink hover:bg-ds-sunken hover:text-ds-primary dark:text-zinc-100 dark:hover:bg-zinc-800"
                       >
-                        <span className="material-symbols-outlined text-[15px] text-zinc-900 dark:text-zinc-100">space_dashboard</span>
+                        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">space_dashboard</span>
                         {t("nav.manager_ops", "Facility Operations")}
                       </Link>
                     )}
@@ -210,28 +305,13 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[12px] font-semibold text-red-600 hover:bg-red-50 cursor-pointer"
+                    role="menuitem" className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-left text-[14px] font-medium text-[#AE2E24] hover:bg-[#FFECEB] cursor-pointer dark:text-[#FD9891] dark:hover:bg-zinc-800"
                   >
-                    <span className="material-symbols-outlined text-[16px]">logout</span>
+                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
                     {t("nav.sign_out", "Sign out")}
                   </button>
                 </div>
               )}
-            </div>
-          ) : (
-            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-              <Link
-                to={appUrl("/login")}
-                className="whitespace-nowrap shrink-0 rounded-[8px] px-2.5 sm:px-3 py-1.5 text-[12px] font-bold text-[#0b1c30] hover:bg-[#f0f4fc] transition-colors"
-              >
-                {t("nav.sign_in", "Sign in")}
-              </Link>
-              <Link
-                to={appUrl("/register")}
-                className="whitespace-nowrap shrink-0 rounded-[8px] bg-zinc-900 text-white px-2.5 sm:px-3 py-1.5 text-[12px] font-bold text-white shadow-sm hover:bg-zinc-800 transition-colors"
-              >
-                {t("nav.register", "Register")}
-              </Link>
             </div>
           )}
         </div>
@@ -239,7 +319,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
 
       {isMarketing && (
         <nav aria-label="GoBox mobile" className="flex gap-1 overflow-x-auto border-t border-zinc-200 px-2 py-2 xl:hidden">
-          {MARKETING_NAV.map((item) => <a key={item.to} href={item.to} className="shrink-0 whitespace-nowrap px-3 py-2 text-sm">{lang === "vi" ? item.vi : item.en}</a>)}
+          {MARKETING_NAV.map((item) => <a key={item.to} {...marketingLinkProps(item, "shrink-0 whitespace-nowrap px-3 py-2 text-sm")}>{lang === "vi" ? item.vi : item.en}</a>)}
         </nav>
       )}
 

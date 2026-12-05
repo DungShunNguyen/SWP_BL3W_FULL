@@ -16,6 +16,17 @@ function SectionHeading({ eyebrow, title, text }) {
   );
 }
 
+// In-page jump to the services table, through Lenis when it runs (see components/SmoothScroll.jsx).
+function scrollToSizes(e) {
+  const el = document.getElementById("sizes");
+  if (!el) return;
+  e.preventDefault();
+  window.history.replaceState(null, "", "#sizes");
+  const lenis = window.__goboxLenis;
+  if (lenis) lenis.scrollTo(el, { offset: -16 });
+  else el.scrollIntoView({ behavior: "smooth" });
+}
+
 // Hero: navy diagonal panel over the warehouse photo, then a price line and three facts.
 // Same copy, links and live numbers as before; only the layout and look changed
 // (design canvas artboard "06 · Trang chủ GoBox", styles in styles/trello-ui.css).
@@ -58,17 +69,18 @@ export function HomeHero({ label, units, facilityCount, typeCount, formatCurrenc
               )}
             </p>
             <div className="flex flex-wrap gap-3">
+              {/* Booking flow: choose first, sign in only at the payment step. */}
               <Link
-                to={appUrl("/login")}
+                to={appUrl("/booking")}
                 className="inline-flex h-[52px] items-center rounded-[6px] border border-ds-primary bg-ds-primary px-6 text-[16px] font-medium text-white transition hover:border-ds-primary-hover hover:bg-ds-primary-hover"
               >
-                {label("Tìm ô kho trống", "Find a free unit")}
+                {label("Đặt kho ngay", "Book now")}
               </Link>
               <a
-                href="#sizes"
+                href={appUrl("/storage")}
                 className="inline-flex h-[52px] items-center rounded-[6px] border-[1.5px] border-white px-6 text-[16px] font-medium text-white transition hover:bg-white hover:text-ds-navy"
               >
-                {label("Khám phá dịch vụ", "Explore services")}
+                {label("Xem kho", "View units")}
               </a>
             </div>
           </div>
@@ -76,7 +88,7 @@ export function HomeHero({ label, units, facilityCount, typeCount, formatCurrenc
       </section>
 
       <div className="border-b border-ds-hairline dark:border-zinc-800">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-6 py-5">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-4 px-6 py-5">
           <p className="text-[18px] leading-relaxed text-ds-ink dark:text-zinc-100">
             {minPrice != null && (
               <>
@@ -85,17 +97,11 @@ export function HomeHero({ label, units, facilityCount, typeCount, formatCurrenc
               </>
             )}
             {label("Tham khảo ", "See our ")}
-            <a href="#sizes" className="font-bold text-ds-primary-active hover:underline dark:text-[#85B8FF]">
+            <a href="#sizes" onClick={scrollToSizes} className="font-bold text-ds-primary-active hover:underline dark:text-[#85B8FF]">
               {label("bảng dịch vụ", "services")}
             </a>
             .
           </p>
-          <Link
-            to={appUrl("/login")}
-            className="inline-flex h-11 items-center gap-2.5 rounded-[6px] bg-ds-primary px-5 text-[15px] font-medium text-white transition hover:bg-ds-primary-hover"
-          >
-            {label("Đặt kho ngay", "Book now")} <span aria-hidden="true">→</span>
-          </Link>
         </div>
       </div>
 
@@ -267,7 +273,21 @@ export function HomeFacilities({ label, facilities, formatCurrency, selection, o
   const mapSrc = !address ? null : mapsKey
     ? `https://www.google.com/maps/embed/v1/place?${new URLSearchParams({ ...mapParams, key: mapsKey, maptype: satellite ? "satellite" : "roadmap", zoom: String(zoom) })}`
     : `https://maps.google.com/maps?${new URLSearchParams({ q: address, hl: label("vi", "en"), t: satellite ? "k" : "m", z: String(zoom), output: "embed" })}`;
-  if (!facilities.length) return null;
+  // Keep the #locations anchor alive even when the facility list is empty or the API fails,
+  // otherwise the "Hệ thống kho" menu item points at nothing.
+  if (!facilities.length) {
+    return (
+      <section id="locations" className="g5-network">
+        <SectionHeading
+          title={label("Hệ thống kho GoBox", "GoBox facilities")}
+          text={label(
+            "Danh sách cơ sở đang được cập nhật. Vui lòng quay lại sau hoặc liên hệ GoBox để được tư vấn.",
+            "Our facility list is being updated. Please check back later or contact GoBox for help."
+          )}
+        />
+      </section>
+    );
+  }
   return (
     <section id="locations" className="g5-network">
       <SectionHeading title={label("Hệ thống kho GoBox", "GoBox facilities")} />
