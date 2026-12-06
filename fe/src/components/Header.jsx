@@ -159,7 +159,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
     <header ref={headerRef} className={`g5-header ${isMarketing ? "sticky top-0" : "relative"} z-50 border-b border-zinc-200/80 dark:border-zinc-800 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-md`}>
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 lg:px-6">
         <div className="flex items-center gap-6">
-          <Link to={siteUrl()} className="flex items-center gap-2.5 transition hover:opacity-90">
+          <Link to={isCustomerOnly && !isMarketing ? "/storage" : siteUrl()} className="flex items-center gap-2.5 transition hover:opacity-90">
             <BrandLogo />
           </Link>
 

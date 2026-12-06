@@ -52,7 +52,7 @@ export function useLogin() {
       const returnUrl = from?.pathname ? `${from.pathname}${from.search || ""}` : undefined;
 
       const defaultRoute = getDefaultRouteForUser(user);
-      const targetRoute = returnUrl && defaultRoute === "/dashboard" ? returnUrl : defaultRoute;
+      const targetRoute = returnUrl && defaultRoute === "/storage" ? returnUrl : defaultRoute;
 
       setTimeout(() => {
         navigate(targetRoute);
