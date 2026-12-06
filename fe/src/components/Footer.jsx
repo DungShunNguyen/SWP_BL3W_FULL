@@ -1,13 +1,13 @@
 import { useLanguage } from "../context/LanguageContext";
 import { appUrl, siteUrl } from "../config/portals";
 import { BrandMark } from "./BrandLogo";
+import { SUPPORT_EMAIL, SUPPORT_HOTLINE } from "../constants/brand";
 
 // Shared footer on every page that has one: brand + tagline, three short link columns
 // (Dịch vụ, Hỗ trợ, Liên hệ) and a copyright line, on the navy band.
 // Links use siteUrl()/appUrl() so they work from both the public site and the customer app.
-const SUPPORT_PHONE = "0945419867";
-const SUPPORT_PHONE_DISPLAY = "0945 419 867";
-const SUPPORT_EMAIL = "hotrogobox@gmail.com";
+const SUPPORT_PHONE = SUPPORT_HOTLINE.replace(/\s/g, "");
+const SUPPORT_PHONE_DISPLAY = SUPPORT_HOTLINE;
 
 function Column({ title, items }) {
   return (
@@ -35,15 +35,15 @@ function Footer({ expanded = false }) {
       title: label("Dịch vụ", "Services"),
       items: [
         [label("Xem kho", "View units"), appUrl("/storage")],
-        [label("Đặt kho ngay", "Book now"), appUrl("/unknown-storage")],
-        [label("Bảng giá", "Pricing"), siteUrl("/home#sizes")],
+        [label("Đặt kho ngay", "Book now"), appUrl("/customer/booking")],
+        [label("Bảng giá", "Pricing"), appUrl("/storage")],
       ],
     },
     {
       title: label("Hỗ trợ", "Help"),
       items: [
         [label("Trung tâm trợ giúp", "Help centre"), appUrl("/help")],
-        [label("Gửi yêu cầu hỗ trợ", "Submit a request"), appUrl("/support")],
+        [label("Gửi yêu cầu hỗ trợ", "Submit a request"), appUrl("/customer/support")],
         [label("Liên hệ", "Contact"), siteUrl("/contact")],
       ],
     },

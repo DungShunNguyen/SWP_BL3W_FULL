@@ -30,9 +30,9 @@ export default function CustomerDashboard() {
   const { current, expiring } = summarizeRentals(rentals);
   const due = billing.filteredInvoices.filter(i => i.status === "upcoming").reduce((sum, i) => sum + (Number(i.rawAmount) || 0), 0);
   const stats = [
-    { label: tx("Kho đang thuê"), value: loading || error ? "—" : current.length, unit: tx("ô kho"), icon: Package, to: "/my-units", tone: "blue" },
-    { label: tx("Hợp đồng sắp hết hạn"), value: loading || error ? "—" : expiring.length, unit: tx("trong 7 ngày tới"), icon: CalendarClock, to: "/my-units", tone: "amber" },
-    { label: tx("Chờ thanh toán"), value: billing.loading || billing.error ? "—" : money(due), icon: Receipt, to: "/billing", tone: "red" },
+    { label: tx("Kho đang thuê"), value: loading || error ? "—" : current.length, unit: tx("ô kho"), icon: Package, to: "/customer/my-units", tone: "blue" },
+    { label: tx("Hợp đồng sắp hết hạn"), value: loading || error ? "—" : expiring.length, unit: tx("trong 7 ngày tới"), icon: CalendarClock, to: "/customer/my-units", tone: "amber" },
+    { label: tx("Chờ thanh toán"), value: billing.loading || billing.error ? "—" : money(due), icon: Receipt, to: "/customer/billing", tone: "red" },
   ];
   return <div className="customer-portal">
     <Header active="dashboard" />
@@ -43,7 +43,7 @@ export default function CustomerDashboard() {
     <section className="customer-rental-panel" aria-label={tx("Kho đang thuê")}>
       <span className="customer-rental-icon"><Warehouse size={34} /></span>
       <div>{loading ? <h2>{tx("Đang tải kho của bạn…")}</h2> : error ? <h2>{tx("Thông tin kho tạm thời chưa có")}</h2> : current.length === 0 ? <><h2>{tx("Bạn chưa có kho nào đang được thuê")}</h2><p>{tx("Chọn ô kho phù hợp và bắt đầu thuê trên hệ thống GoBox.")}</p></> : <><h2>{tx("Bạn đang thuê")} {current.length} {tx("ô kho")}</h2><p>{tx("Xem thông tin hợp đồng, gia hạn và quản lý kho của bạn.")}</p></>}</div>
-      {!loading && !error && <Link className="customer-primary" to={current.length ? "/my-units" : "/unknown-storage"}>{current.length ? tx("Xem kho của tôi") : tx("Thuê ô kho")}<ArrowRight size={18} /></Link>}
+      {!loading && !error && <Link className="customer-primary" to={current.length ? "/customer/my-units" : "/customer/booking"}>{current.length ? tx("Xem kho của tôi") : tx("Thuê ô kho")}<ArrowRight size={18} /></Link>}
     </section>
     <section className="customer-services"><h2>{tx("Dịch vụ và tiện ích")}</h2><div className="customer-services-grid">{customerNavigation.filter(item => item.description).map(({ to, label, description, icon: Icon }) => <Link className="customer-service" key={to} to={to}><Icon size={25} /><h3>{tx(label)}</h3><p>{tx(description)}</p><span>{tx("Truy cập")}<ArrowRight size={17} /></span></Link>)}</div></section>
   </main>

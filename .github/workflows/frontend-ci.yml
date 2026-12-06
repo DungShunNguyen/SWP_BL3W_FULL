@@ -1,0 +1,42 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [main, dev]
+    paths: ['fe/**', 'frontend/**', '.github/workflows/frontend-ci.yml']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Dũng uses fe/; Thạch uses frontend/.
+      - name: Locate frontend
+        id: frontend
+        shell: bash
+        run: |
+          if [ -f frontend/package-lock.json ]; then
+            echo "dir=frontend" >> "$GITHUB_OUTPUT"
+          elif [ -f fe/package-lock.json ]; then
+            echo "dir=fe" >> "$GITHUB_OUTPUT"
+          else
+            echo "Frontend package-lock.json not found" >&2
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ${{ steps.frontend.outputs.dir }}/package-lock.json
+      - run: npm ci
+        working-directory: ${{ steps.frontend.outputs.dir }}
+      - run: npm run lint
+        working-directory: ${{ steps.frontend.outputs.dir }}
+      - run: npm test
+        working-directory: ${{ steps.frontend.outputs.dir }}
+      - run: npm run build
+        working-directory: ${{ steps.frontend.outputs.dir }}

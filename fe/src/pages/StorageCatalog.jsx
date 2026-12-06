@@ -2,7 +2,7 @@ import { useCustomerText } from "../hooks/useCustomerText";
 import { groupCatalogOffers } from "../domain/usecases/catalogBooking";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Search, X } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
@@ -127,7 +127,7 @@ function StorageDetailModal({ typeOffers, onClose }) {
             {tx("Đóng")}
           </button>
           <button type="button" disabled={!best}
-            onClick={() => navigate(`/unknown-storage?step=details&facilityId=${best.facility.id}&unitTypeId=${type.id}`)}
+            onClick={() => navigate(`/customer/booking?step=details&facilityId=${best.facility.id}&unitTypeId=${type.id}`)}
             className={`flex h-12 items-center justify-center rounded-[6px] bg-ds-primary px-6 text-[16px] font-medium text-white hover:bg-ds-primary-hover disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}>
             {best ? tx("Đặt kho này") : tx("Hết chỗ")}
           </button>
@@ -146,7 +146,13 @@ export default function StorageCatalog() {
   const [fac, setFac] = useState("all");
   const [size, setSize] = useState("all");
   const [ac, setAc] = useState("all");
-  const [onlyFree, setOnlyFree] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const onlyFree = searchParams.get("available") === "true";
+  const setOnlyFree = (value) => setSearchParams(previous => {
+    const next = new URLSearchParams(previous);
+    if (value) next.set("available", "true"); else next.delete("available");
+    return next;
+  }, { replace: true });
   const [query, setQuery] = useState("");
   const [detailTypeId, setDetailTypeId] = useState(null);
   const closeDetail = useCallback(() => setDetailTypeId(null), []);
@@ -255,7 +261,7 @@ export default function StorageCatalog() {
                         {tx("Xem chi tiết")}
                       </button>
                       {free ? (
-                        <Link to={`/unknown-storage?step=details&facilityId=${o.facility.id}&unitTypeId=${o.type.id}`}
+                        <Link to={`/customer/booking?step=details&facilityId=${o.facility.id}&unitTypeId=${o.type.id}`}
                           className={`flex h-12 flex-1 items-center justify-center rounded-[6px] bg-ds-primary text-[16px] font-medium text-white hover:bg-ds-primary-hover ${focusRing}`}>
                           {tx("Đặt kho này")}
                         </Link>

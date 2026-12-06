@@ -944,7 +944,7 @@ export default function AuthScene() {
             © 2026 <span className="font-bold text-[#0b1c30]">GoBox</span>. {t("auth.all_rights_reserved", "Bảo lưu mọi quyền.")}
           </div>
           <div className="flex items-center gap-3 text-[12px] text-[#64748b]">
-            <Link to="/support" className="transition hover:text-zinc-900 dark:text-zinc-100 hover:underline">{t("auth.help_center", "Trung tâm trợ giúp")}</Link>
+            <Link to="/customer/support" className="transition hover:text-zinc-900 dark:text-zinc-100 hover:underline">{t("auth.help_center", "Trung tâm trợ giúp")}</Link>
             <span>•</span>
             <span>{t("auth.terms_service", "Điều khoản dịch vụ")}</span>
             <span>•</span>

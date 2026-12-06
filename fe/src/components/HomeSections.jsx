@@ -85,8 +85,8 @@ export function HomeHero({ label, units, facilityCount, typeCount, formatCurrenc
             <div className="flex flex-wrap gap-3">
               {/* Both need an account: guests get the sign-in popup here, then land on the page they chose. */}
               <Link
-                to={appUrl("/unknown-storage")}
-                onClick={(e) => requireLogin(e, "/unknown-storage")}
+                to={appUrl("/customer/booking")}
+                onClick={(e) => requireLogin(e, "/customer/booking")}
                 className="inline-flex h-[52px] items-center rounded-[6px] border border-ds-primary bg-ds-primary px-6 text-[16px] font-medium text-white transition hover:border-ds-primary-hover hover:bg-ds-primary-hover"
               >
                 {label("Đặt kho ngay", "Book now")}

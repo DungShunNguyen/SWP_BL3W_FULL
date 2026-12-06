@@ -11,11 +11,11 @@ import AuthMenu from "./auth/AuthMenu";
 import { ADMIN_ROLES, CUSTOMER_ROLES, MANAGER_ROLES, STAFF_ROLES, hasAnyRole } from "../constants/roles";
 
 const NAV_DEFINITIONS = [
-  { key: "dashboard", labelKey: "nav.customer_home", fallback: "Home", vi: "Trang chủ", to: "/dashboard", style: "soft" },
+  { key: "dashboard", labelKey: "nav.customer_home", fallback: "Home", vi: "Trang chủ", to: "/customer/dashboard", style: "soft" },
   { key: "home", labelKey: "nav.pricing", fallback: "Pricing", vi: "Bảng giá", to: "/storage", style: "soft" },
-  { key: "rent", labelKey: "nav.rent", fallback: "Rent a Unit", to: "/unknown-storage", style: "soft" },
-  { key: "my-units", labelKey: "nav.my_units", fallback: "My Units", to: "/my-units", style: "soft" },
-  { key: "access", labelKey: "nav.pin_code", fallback: "PIN Code", to: "/access-control", style: "hard" },
+  { key: "rent", labelKey: "nav.rent", fallback: "Rent a Unit", to: "/customer/booking", style: "soft" },
+  { key: "my-units", labelKey: "nav.my_units", fallback: "My Units", to: "/customer/my-units", style: "soft" },
+  { key: "access", labelKey: "nav.pin_code", fallback: "PIN Code", to: "/customer/access-control", style: "hard" },
 ];
 
 const MARKETING_NAV = [
@@ -160,15 +160,15 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
     !hasAnyRole(user?.roles || [], [...ADMIN_ROLES, ...MANAGER_ROLES, ...STAFF_ROLES]);
   // The shared header is not told by the page, so read the same rules from the path:
   // staff screens and an employee's own profile hide the customer menu.
-  const hideForPath = location.pathname.startsWith("/staff-") ||
-    (location.pathname === "/profile" && isStaffRole && !hasAnyRole(user?.roles || [], CUSTOMER_ROLES));
+  const hideForPath = location.pathname.startsWith("/staff/") ||
+    (location.pathname === "/account/profile" && isStaffRole && !hasAnyRole(user?.roles || [], CUSTOMER_ROLES));
   const shouldHideCustomerNav = isMarketing || hideCustomerNav || hideForPath || (isStaffRole && (active === "ops" || active === "staff"));
 
   return (
     <header ref={headerRef} className={`g5-header ${isMarketing ? "sticky top-0" : "relative"} z-50 border-b border-zinc-200/80 dark:border-zinc-800 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-md`}>
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 lg:px-6">
         <div className="flex items-center gap-6">
-          <Link to={isMarketing || isStaffRole ? siteUrl() : isCustomerOnly ? "/dashboard" : "/storage"} className="flex items-center gap-2.5 transition hover:opacity-90">
+          <Link to={isMarketing || isStaffRole ? siteUrl() : isCustomerOnly ? "/customer/dashboard" : "/storage"} className="flex items-center gap-2.5 transition hover:opacity-90">
             <BrandLogo />
           </Link>
 
@@ -262,7 +262,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
 
                   <div className="py-1 border-b border-[#f0f3f8]">
                     <Link
-                      to="/profile"
+                      to="/account/profile"
                       onClick={() => setMenuOpen(false)}
                       role="menuitem" className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-left text-[14px] font-medium text-ds-ink hover:bg-ds-sunken hover:text-ds-primary dark:text-zinc-100 dark:hover:bg-zinc-800"
                     >
@@ -272,7 +272,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                     {isCustomerOnly && (
                       <>
                         <Link
-                          to="/my-units"
+                          to="/customer/my-units"
                           onClick={() => setMenuOpen(false)}
                           role="menuitem" className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-left text-[14px] font-medium text-ds-ink hover:bg-ds-sunken hover:text-ds-primary dark:text-zinc-100 dark:hover:bg-zinc-800"
                         >
@@ -280,7 +280,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                           {t("nav.my_units", "My Units")}
                         </Link>
                         <Link
-                          to="/billing"
+                          to="/customer/billing"
                           onClick={() => setMenuOpen(false)}
                           role="menuitem" className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-left text-[14px] font-medium text-ds-ink hover:bg-ds-sunken hover:text-ds-primary dark:text-zinc-100 dark:hover:bg-zinc-800"
                         >
@@ -291,7 +291,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                     )}
                     {hasAnyRole(user?.roles || [], ADMIN_ROLES) && (
                       <Link
-                        to="/admin-overview"
+                        to="/admin/dashboard"
                         onClick={() => setMenuOpen(false)}
                         role="menuitem" className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-left text-[14px] font-medium text-ds-ink hover:bg-ds-sunken hover:text-ds-primary dark:text-zinc-100 dark:hover:bg-zinc-800"
                       >
@@ -301,7 +301,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                     )}
                     {!hasAnyRole(user?.roles || [], ADMIN_ROLES) && hasAnyRole(user?.roles || [], MANAGER_ROLES) && (
                       <Link
-                        to="/manager-units"
+                        to="/manager/units"
                         onClick={() => setMenuOpen(false)}
                         role="menuitem" className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-left text-[14px] font-medium text-ds-ink hover:bg-ds-sunken hover:text-ds-primary dark:text-zinc-100 dark:hover:bg-zinc-800"
                       >
@@ -356,7 +356,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
               </span>
             </div>
             <Link
-              to="/profile"
+              to="/account/profile"
               className="rounded-md bg-amber-600 px-3 py-1 text-[11px] font-bold text-white transition hover:bg-amber-700"
             >
               Cập nhật ngay
@@ -385,13 +385,13 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
             </div>
             <div className="flex items-center gap-2">
               <Link
-                to="/my-units"
+                to="/customer/my-units"
                 className="rounded-md bg-white px-3 py-1 text-[11px] font-bold text-rose-700 transition hover:bg-rose-50"
               >
                 Gia hạn / Thanh toán ngay
               </Link>
               <Link
-                to="/billing"
+                to="/customer/billing"
                 className="rounded-md border border-white/40 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-rose-700"
               >
                 Xem hóa đơn
@@ -420,7 +420,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
               </span>
             </div>
             <Link
-              to="/billing"
+              to="/customer/billing"
               className="rounded-md bg-white px-3 py-1 text-[11px] font-bold text-red-700 transition hover:bg-red-50"
             >
               Thanh toán VietQR ngay
@@ -444,7 +444,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
             </div>
             <div className="flex items-center gap-2">
               <Link
-                to="/billing"
+                to="/customer/billing"
                 onClick={() => setLiveNotice(null)}
                 className="rounded-md bg-amber-600 px-3 py-1 text-[11px] font-bold text-white transition hover:bg-amber-700"
               >
@@ -467,11 +467,11 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
 
 // Highlighted menu item for the shared header, which is not told by the page.
 function activeKeyForPath(pathname) {
-  if (pathname === "/dashboard") return "dashboard";
+  if (pathname === "/customer/dashboard") return "dashboard";
   if (pathname.startsWith("/storage")) return "home";
-  if (pathname === "/unknown-storage" || pathname === "/qr-payment") return "rent";
-  if (pathname === "/my-units") return "my-units";
-  if (pathname === "/access-control") return "access";
+  if (pathname === "/customer/booking" || pathname === "/customer/qr-payment") return "rent";
+  if (pathname === "/customer/my-units") return "my-units";
+  if (pathname === "/customer/access-control") return "access";
   return undefined;
 }
 

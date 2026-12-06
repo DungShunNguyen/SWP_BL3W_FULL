@@ -51,7 +51,7 @@ export default function AdminTopbar({
           <Menu size={21} />
         </button>
         {profile?.isAdmin ? (
-          <Link to="/admin-overview" className="reference-brand">
+          <Link to="/admin/dashboard" className="reference-brand">
             <BrandMark />
             <span>GoBox</span>
           </Link>
@@ -112,7 +112,7 @@ export default function AdminTopbar({
                 <span className="block truncate text-[11px] text-slate-500">{profile?.email}</span>
               </div>
               <Link
-                to="/profile"
+                to="/account/profile"
                 onClick={() => setProfileOpen(false)}
                 className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition border-b border-slate-100"
               >

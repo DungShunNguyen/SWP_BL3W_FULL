@@ -127,7 +127,7 @@ export default function StorageTypeDetail() {
               </div>
               <p className="mb-4 mt-1.5 text-[12px] text-ds-muted dark:text-zinc-400">{tx("Chưa gồm tiền cọc và phí đặt chỗ — báo giá đầy đủ ở bước tiếp theo.")}</p>
               <button type="button" disabled={!offer?.count}
-                onClick={() => navigate(`/unknown-storage?step=details&facilityId=${offer.facility.id}&unitTypeId=${type.id}&months=${months}`)}
+                onClick={() => navigate(`/customer/booking?step=details&facilityId=${offer.facility.id}&unitTypeId=${type.id}&months=${months}`)}
                 className={`flex h-[52px] w-full items-center justify-center rounded-[6px] bg-ds-primary px-6 text-[16px] font-medium text-white hover:bg-ds-primary-hover disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}>
                 {tx("Đặt kho này →")}
               </button>

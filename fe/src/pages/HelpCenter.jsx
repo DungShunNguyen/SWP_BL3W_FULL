@@ -14,7 +14,7 @@ import { HELP_TOPICS, POPULAR, SUPPORT_CONTACT, findFaq, searchHelp } from "../d
 // Look follows docs/trello.com-DESIGN.md: navy #172B4D hero band, one action blue #0065FF,
 // 6px corners, hairline borders, hover lift on cards.
 
-const REQUEST_PATH = "/support"; // existing ticket page (create + track requests)
+const REQUEST_PATH = "/customer/support"; // existing ticket page (create + track requests)
 
 const focusRing = "focus-visible:outline-none focus-visible:shadow-[0_0_0_0.2rem_rgba(122,134,154,0.5)]";
 
@@ -48,7 +48,7 @@ function HelpTopBar({ user, onRequest }) {
           </button>
           <span className="text-ds-line dark:text-zinc-600" aria-hidden="true">|</span>
           {user ? (
-            <Link to="/my-units" aria-label={user.fullName || user.email}
+            <Link to="/customer/my-units" aria-label={user.fullName || user.email}
               className={`flex max-w-[160px] items-center gap-1.5 rounded-[6px] px-2.5 py-2 font-semibold hover:bg-ds-sunken hover:text-ds-primary dark:hover:bg-zinc-800 ${focusRing}`}>
               <span className="material-symbols-outlined text-[24px] sm:hidden" aria-hidden="true">account_circle</span>
               <span className="hidden truncate sm:inline">{user.fullName || user.email}</span>
