@@ -6,6 +6,9 @@ import rentalService from "../api/customerRentalService";
 import { useBilling } from "../hooks/useBilling";
 import { summarizeRentals } from "../domain/usecases/customerSummary";
 import { customerNavigation } from "../config/customerNavigation";
+import Header from "../components/Header";
+import Footer from "../components/Footer";
+import "../styles/customer-portal.css";
 
 export default function CustomerDashboard() {
   const { user } = useAuth();
@@ -29,7 +32,9 @@ export default function CustomerDashboard() {
     { label: "Hợp đồng sắp hết hạn", value: loading || error ? "—" : expiring.length, unit: "trong 7 ngày tới", icon: CalendarClock, to: "/my-units", tone: "amber" },
     { label: "Chờ thanh toán", value: billing.loading || billing.error ? "—" : new Intl.NumberFormat("vi-VN").format(due) + " ₫", icon: Receipt, to: "/billing", tone: "red" },
   ];
-  return <main className="customer-dashboard">
+  return <div className="customer-portal">
+    <Header active="dashboard" />
+    <main className="customer-dashboard">
     <div className="customer-welcome"><div><h1>Chào khách hàng {user?.fullName || ""}!</h1><p>Quản lý kho và dịch vụ của bạn tại GoBox.</p></div><Link className="customer-primary" to="/unknown-storage"><Plus size={19} />Thuê ô kho</Link></div>
     <section className="customer-stats" aria-label="Tổng quan tài khoản">{stats.map(({ label, value, unit, icon: Icon, to, tone }) => <Link to={to} key={label} className="customer-stat"><div><h2>{label}</h2><strong>{value}</strong>{unit && <small>{unit}</small>}</div><span className={`customer-stat-icon ${tone}`}><Icon size={25} /></span></Link>)}</section>
     {(error || billing.error) && <div role="alert" className="customer-error">{error || "Chưa tải được thông tin thanh toán."}<button onClick={() => { setRetry(retry + 1); billing.reloadInvoices(); }}>Thử lại</button></div>}
@@ -39,5 +44,7 @@ export default function CustomerDashboard() {
       {!loading && !error && <Link className="customer-primary" to={current.length ? "/my-units" : "/unknown-storage"}>{current.length ? "Xem kho của tôi" : "Thuê ô kho"}<ArrowRight size={18} /></Link>}
     </section>
     <section className="customer-services"><h2>Dịch vụ và tiện ích</h2><div className="customer-services-grid">{customerNavigation.filter(item => item.description).map(({ to, label, description, icon: Icon }) => <Link className="customer-service" key={to} to={to}><Icon size={25} /><h3>{label}</h3><p>{description}</p><span>Truy cập<ArrowRight size={17} /></span></Link>)}</div></section>
-  </main>;
+  </main>
+    <Footer />
+  </div>;
 }

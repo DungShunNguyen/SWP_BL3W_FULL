@@ -66,8 +66,8 @@ export function getDefaultRouteForUser(user) {
   if (hasAnyRole(roles, MANAGER_ROLES)) return "/manager-dashboard";
   if (hasAnyRole(roles, STAFF_ROLES)) return "/staff-dashboard";
   if (hasAnyRole(roles, ADMIN_ROLES)) return "/admin-overview";
-  // Customers land on their portal home page after signing in.
-  return "/dashboard";
+  // Customers land on the storage catalog ("Xem kho") after signing in.
+  return "/storage";
 }
 
 export const CAPABILITIES = Object.freeze({

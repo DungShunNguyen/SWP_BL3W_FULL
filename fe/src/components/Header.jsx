@@ -11,6 +11,8 @@ import AuthMenu from "./auth/AuthMenu";
 import { ADMIN_ROLES, CUSTOMER_ROLES, MANAGER_ROLES, STAFF_ROLES, hasAnyRole } from "../constants/roles";
 
 const NAV_DEFINITIONS = [
+  { key: "dashboard", labelKey: "nav.customer_home", fallback: "Home", vi: "Trang chủ", to: "/dashboard", style: "soft" },
+  { key: "home", labelKey: "nav.pricing", fallback: "Pricing", vi: "Bảng giá", to: "/storage", style: "soft" },
   { key: "rent", labelKey: "nav.rent", fallback: "Rent a Unit", to: "/unknown-storage", style: "soft" },
   { key: "my-units", labelKey: "nav.my_units", fallback: "My Units", to: "/my-units", style: "soft" },
   { key: "access", labelKey: "nav.pin_code", fallback: "PIN Code", to: "/access-control", style: "hard" },
@@ -149,6 +151,8 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
     navigate("/login");
   };
 
+  // The storage catalog is the customer "Home": highlight that menu item there.
+  const activeKey = active || (location.pathname.startsWith("/storage") ? "home" : undefined);
   const isStaffRole = hasAnyRole(user?.roles || [], [...ADMIN_ROLES, ...MANAGER_ROLES, ...STAFF_ROLES]);
   const isCustomerOnly = Boolean(user) &&
     hasAnyRole(user?.roles || [], CUSTOMER_ROLES) &&
@@ -159,7 +163,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
     <header ref={headerRef} className={`g5-header ${isMarketing ? "sticky top-0" : "relative"} z-50 border-b border-zinc-200/80 dark:border-zinc-800 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-md`}>
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 lg:px-6">
         <div className="flex items-center gap-6">
-          <Link to={isCustomerOnly && !isMarketing ? "/storage" : siteUrl()} className="flex items-center gap-2.5 transition hover:opacity-90">
+          <Link to={!isMarketing && !isStaffRole ? "/storage" : siteUrl()} className="flex items-center gap-2.5 transition hover:opacity-90">
             <BrandLogo />
           </Link>
 
@@ -174,8 +178,8 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
         {!shouldHideCustomerNav && (
           <nav className="hidden items-center gap-1 lg:flex">
             {NAV_DEFINITIONS.map((item) => {
-              const isProtected = item.key !== "rent";
-              const label = t(item.labelKey, item.fallback);
+              const isProtected = item.key !== "rent" && item.key !== "home";
+              const label = lang === "vi" && item.vi ? item.vi : t(item.labelKey, item.fallback);
               const handleItemClick = (e) => {
                 if (isProtected && !user) {
                   e.preventDefault();
@@ -183,7 +187,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                 }
               };
 
-              const isActive = item.key === active;
+              const isActive = item.key === activeKey;
               return (
                 <Link
                   key={item.key}
@@ -326,9 +330,9 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
       {!shouldHideCustomerNav && (
         <nav aria-label={t("nav.customer_portal", "Ứng dụng kho")} className="flex justify-center gap-1 overflow-x-auto border-t border-zinc-200 px-2 py-2 lg:hidden">
           {NAV_DEFINITIONS.map((item) => (
-            <Link key={item.key} to={item.to} aria-current={item.key === active ? "page" : undefined}
-              className={`whitespace-nowrap px-3 py-2 text-sm ${item.key === active ? "font-bold underline" : "font-medium"}`}>
-              {t(item.labelKey, item.fallback)}
+            <Link key={item.key} to={item.to} aria-current={item.key === activeKey ? "page" : undefined}
+              className={`whitespace-nowrap px-3 py-2 text-sm ${item.key === activeKey ? "font-bold underline" : "font-medium"}`}>
+              {lang === "vi" && item.vi ? item.vi : t(item.labelKey, item.fallback)}
             </Link>
           ))}
         </nav>
