@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../context/LanguageContext";
@@ -148,22 +148,27 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
 
   const handleLogout = () => {
     logout();
-    navigate("/login");
+    // Signed out: back to the public home page (the "sảnh chính").
+    window.location.assign(siteUrl("/home"));
   };
 
   // The storage catalog is the customer "Home": highlight that menu item there.
-  const activeKey = active || (location.pathname.startsWith("/storage") ? "home" : undefined);
+  const activeKey = active || activeKeyForPath(location.pathname);
   const isStaffRole = hasAnyRole(user?.roles || [], [...ADMIN_ROLES, ...MANAGER_ROLES, ...STAFF_ROLES]);
   const isCustomerOnly = Boolean(user) &&
     hasAnyRole(user?.roles || [], CUSTOMER_ROLES) &&
     !hasAnyRole(user?.roles || [], [...ADMIN_ROLES, ...MANAGER_ROLES, ...STAFF_ROLES]);
-  const shouldHideCustomerNav = isMarketing || hideCustomerNav || (isStaffRole && (active === "ops" || active === "staff"));
+  // The shared header is not told by the page, so read the same rules from the path:
+  // staff screens and an employee's own profile hide the customer menu.
+  const hideForPath = location.pathname.startsWith("/staff-") ||
+    (location.pathname === "/profile" && isStaffRole && !hasAnyRole(user?.roles || [], CUSTOMER_ROLES));
+  const shouldHideCustomerNav = isMarketing || hideCustomerNav || hideForPath || (isStaffRole && (active === "ops" || active === "staff"));
 
   return (
     <header ref={headerRef} className={`g5-header ${isMarketing ? "sticky top-0" : "relative"} z-50 border-b border-zinc-200/80 dark:border-zinc-800 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-md`}>
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 lg:px-6">
         <div className="flex items-center gap-6">
-          <Link to={!isMarketing && !isStaffRole ? "/storage" : siteUrl()} className="flex items-center gap-2.5 transition hover:opacity-90">
+          <Link to={isMarketing || isStaffRole ? siteUrl() : isCustomerOnly ? "/dashboard" : "/storage"} className="flex items-center gap-2.5 transition hover:opacity-90">
             <BrandLogo />
           </Link>
 
@@ -460,4 +465,22 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
   );
 }
 
-export default Header;
+// Highlighted menu item for the shared header, which is not told by the page.
+function activeKeyForPath(pathname) {
+  if (pathname === "/dashboard") return "dashboard";
+  if (pathname.startsWith("/storage")) return "home";
+  if (pathname === "/unknown-storage" || pathname === "/qr-payment") return "rent";
+  if (pathname === "/my-units") return "my-units";
+  if (pathname === "/access-control") return "access";
+  return undefined;
+}
+
+// Customer pages share one header drawn by AppRoutes outside the page transition, so the menu
+// stays put while only the page below changes. Inside that shell a page's own <Header /> renders nothing.
+export const HeaderShellContext = createContext(false);
+
+export default function HeaderSlot({ shell = false, ...props }) {
+  const inShell = useContext(HeaderShellContext);
+  if (inShell && !shell) return null;
+  return <Header {...props} />;
+}

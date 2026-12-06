@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Package, Truck, MapPin, ShieldCheck, Box, Clock, User, CalendarDays, Banknote, Warehouse, BadgeCheck } from "lucide-react";
 import BookingQuote from "../components/BookingQuote";
 import BookingComplete from "../components/BookingComplete";
@@ -11,6 +11,7 @@ import { useAuth } from "../context/AuthContext";
 import facilityService from "../api/facilityService";
 import { getStorageUnitPhoto } from "../constants/assets";
 import { bookingSizes, durations, timeSlots } from "../data/bookingOptions";
+import { TYPE_INFO, num } from "../data/storageCatalog";
 import "../styles/booking.css";
 
 const steps = ["service", "space", "details", "quote", "complete"];
@@ -35,6 +36,10 @@ export default function CustomerStorageBooking() {
   const [shipping, setShipping] = useState(null);
   const [promo, setPromo] = useState(null);
   const [completed, setCompleted] = useState(false);
+  // "Đặt kho này" on the catalogue opens step 3 with ?facilityId=&unitTypeId= already chosen.
+  const [prefillPending, setPrefillPending] = useState(() => Boolean(params.get("facilityId") && params.get("unitTypeId")));
+  const [chosen, setChosen] = useState(null);
+  const navigate = useNavigate();
   const form = useRef(null);
   const heading = useRef(null);
   const patch = (values) => { setCompleted(false); setDraft((old) => ({ ...old, ...values })); };
@@ -51,16 +56,49 @@ export default function CustomerStorageBooking() {
     return () => { active = false; };
   }, [retry]);
   useEffect(() => {
+    if (!prefillPending || loading) return;
+    setPrefillPending(false);
+    const type = types.find((t) => String(t.id) === params.get("unitTypeId"));
+    const place = facilities.find((f) => String(f.id) === params.get("facilityId"));
+    if (!type || !place) { setParams({ step: steps[0] }, { replace: true }); return; }
+    const area = Number(type.areaM2) || 0;
+    const size = bookingSizes.find((s) => s.code === type.code)
+      || [...bookingSizes].sort((a, b) => Math.abs(a.area - area) - Math.abs(b.area - area))[0];
+    const volume = Number(type.volumeM3) || Number(type.widthM) * Number(type.lengthM) * Number(type.heightM) || area;
+    const months = Number(params.get("months"));
+    const duration = months >= 12 ? "1+ năm" : durations.includes(`${months} tháng`) ? `${months} tháng` : undefined;
+    setDraft((old) => ({ ...old, ...(duration ? { duration } : {}), service: "dropoff", facility: String(place.id), size: size.id, volume: String(volume), ac: /CLIMATE|WARM/i.test(type.code || "") }));
+    setChosen({ facility: String(place.id), size: size.id, name: `${TYPE_INFO[type.code]?.vi || type.name} · ${num(area)} m²`, place: place.name });
+    setParams({ step: "details" }, { replace: true });
+  }, [prefillPending, loading, types, facilities, params, setParams]);
+  useEffect(() => {
+    if (loading || prefillPending) return;
     if (step > maxStep) setParams({ step: steps[maxStep] }, { replace: true });
-  }, [step, maxStep, setParams]);
+  }, [step, maxStep, setParams, loading, prefillPending]);
+  const fromCatalog = chosen && draft.facility === chosen.facility && draft.size === chosen.size;
   useEffect(() => { heading.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }, [step]);
   const go = (index) => setParams({ step: steps[index] });
   const shippingReady = draft.service !== "pickup" || (draft.pickupAddress.trim().length >= 10 && shipping?.address === draft.pickupAddress.trim());
   const quote = getBookingQuotePreview({ pickup: draft.service === "pickup", shippingReady, promo: promo?.valid });
   const canConfirm = shippingReady && (draft.paymentTiming === "cod" || ["card", "qr"].includes(draft.paymentMethod));
+  // "Thanh toán QR, MoMo Banking": open the QR payment page with this booking's summary.
+  const payByQr = () => {
+    const d = draft.date;
+    const stamp = d ? `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}` : "";
+    navigate("/qr-payment", { state: { order: {
+      code: `RSV-${stamp}-${String(Math.floor(Math.random() * 100000)).padStart(5, "0")}`,
+      amount: quote.total,
+      facility: draft.service === "pickup" ? "Lấy hàng tận nhà" : facility?.name,
+      size: sizes.find((s) => s.id === draft.size)?.name,
+      duration: draft.duration === "unknown" ? "Chưa xác định" : draft.duration,
+      date: d ? `${d.toLocaleDateString("vi-VN")}${draft.time ? ` · ${draft.time}` : ""}` : "",
+      email: draft.email,
+    } } });
+  };
   const next = (event) => {
     event.preventDefault();
     if (step === 2 && !validDetails) { form.current?.reportValidity(); return; }
+    if (step === 3 && canConfirm && draft.paymentTiming === "now" && draft.paymentMethod === "qr") { payByQr(); return; }
     if (step === 3 && canConfirm) { setCompleted(true); go(4); return; }
     if (step < maxStep) go(step + 1);
   };
@@ -80,8 +118,8 @@ export default function CustomerStorageBooking() {
   const facility = facilities.find((f) => String(f.id) === draft.facility);
   return <div className="booking-page"><Header /><main className="booking-main">
     <div className="booking-progress"><div><strong>BƯỚC {step + 1} TRÊN {steps.length}</strong><span>{titles[step]}</span></div><progress value={step + 1} max={steps.length} aria-label="Tiến độ đặt kho" /></div>
-    <h1 ref={heading} tabIndex={-1}>{[<span key="welcome">Sẵn sàng tìm cho đồ đạc <em>một mái nhà mới?</em></span>, "Đồ của bạn cần bao nhiêu không gian?", <em key="details">Sắp xong rồi!</em>, "Xem báo giá của bạn", "Cảm ơn bạn đã đặt chỗ!"][step]}</h1>
-    <p className="booking-intro">{["Chọn cách lưu trữ phù hợp với cuộc sống của bạn.", "Chọn kích thước phù hợp hoặc nhập thể tích bạn cần.", "Chỉ vài thông tin nữa để chuẩn bị cho lần gửi đồ của bạn.", "Vui lòng xem lại chi tiết đặt chỗ và chọn phương thức thanh toán.", "Hành trình lưu trữ của bạn sắp bắt đầu."][step]}</p>
+    <h1 ref={heading} tabIndex={-1}>{[<span key="welcome">Sẵn sàng tìm cho đồ đạc <em>một mái nhà mới?</em></span>, "Đồ của bạn cần bao nhiêu không gian?", fromCatalog ? <span key="details">Giữ chỗ <em>{chosen.name}</em></span> : <em key="details">Sắp xong rồi!</em>, "Xem báo giá của bạn", "Cảm ơn bạn đã đặt chỗ!"][step]}</h1>
+    <p className="booking-intro">{["Chọn cách lưu trữ phù hợp với cuộc sống của bạn.", "Chọn kích thước phù hợp hoặc nhập thể tích bạn cần.", fromCatalog ? `Ô kho tại ${chosen.place} đang chờ bạn. Cho GoBox biết thông tin liên hệ, thời gian thuê và ngày bạn muốn mang đồ đến — chúng tôi sẽ giữ chỗ và lập báo giá ngay ở bước sau.` : "Chỉ vài thông tin nữa để chuẩn bị cho lần gửi đồ của bạn.","Vui lòng xem lại chi tiết đặt chỗ và chọn phương thức thanh toán.", "Hành trình lưu trữ của bạn sắp bắt đầu."][step]}</p>
     <form ref={form} id="booking-form" onSubmit={next}>
     {step === 0 && <div className="booking-two">{services.map(({ id, name, icon: Icon, photo, description }) => <button key={id} type="button" className={`booking-service ${draft.service === id ? "is-selected" : ""}`} aria-pressed={draft.service === id} aria-expanded={draft.service === id} aria-controls="booking-service-details" onClick={() => patch({ service: id, facility: draft.service === id ? draft.facility : "" })}><img src={photo} alt="" /><div><h2><Icon />{name}</h2><p>{description}</p></div></button>)}</div>}
     {step === 0 && <BookingServiceReveal service={draft.service}>{(draft.service === "dropoff" ? <Panel title="Bạn muốn gặp chúng tôi ở đâu?" icon={MapPin}>

@@ -110,7 +110,7 @@ export default function StorageCatalog() {
                         Xem chi tiết
                       </Link>
                       {free ? (
-                        <Link to={`/booking?facilityId=${o.facility.id}&unitTypeId=${o.type.id}&step=2`}
+                        <Link to={`/unknown-storage?step=details&facilityId=${o.facility.id}&unitTypeId=${o.type.id}`}
                           className={`flex h-12 flex-1 items-center justify-center rounded-[6px] bg-ds-primary text-[16px] font-medium text-white hover:bg-ds-primary-hover ${focusRing}`}>
                           Đặt kho này
                         </Link>
