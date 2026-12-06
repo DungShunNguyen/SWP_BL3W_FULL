@@ -19,8 +19,8 @@ test("deep links cross hosts with query and hash preserved and do not loop", () 
   assert.equal(getPortalRedirect(new URL("https://gobox.com/contact"), portals), null);
   assert.equal(getPortalRedirect(new URL("https://app.gobox.com/contact"), portals), "https://gobox.com/contact");
 });
-test("customer login opens the storage catalog and staff role destinations are preserved", () => {
-  assert.equal(getDefaultRouteForUser({ roles: ["storage_customer"] }), "/storage");
+test("customer login opens the portal home page and staff role destinations are preserved", () => {
+  assert.equal(getDefaultRouteForUser({ roles: ["storage_customer"] }), "/dashboard");
   assert.equal(getDefaultRouteForUser({ roles: ["facility_staff"] }), "/staff-dashboard");
   assert.equal(getDefaultRouteForUser({ roles: ["facility_manager"] }), "/manager-dashboard");
   assert.equal(getDefaultRouteForUser({ roles: ["system_administrator"] }), "/admin-overview");

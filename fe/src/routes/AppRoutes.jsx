@@ -18,6 +18,7 @@ import ContactPage from "../pages/ContactPage";
 import AuthScene from "../pages/AuthScene";
 import AuthHandoff from "../pages/AuthHandoff";
 
+const CustomerDashboard = lazy(() => import("../pages/CustomerDashboard"));
 const CustomerStorageBooking = lazy(() => import("../pages/CustomerStorageBooking"));
 
 // Lazy-loaded customer routes (code-split on demand)
@@ -122,7 +123,7 @@ function AppRoutes() {
 
             {/* Protected routes: require login (all roles: Customer, Staff, Manager, Admin) */}
             <Route element={<RequireAuth />}>
-              <Route path="/dashboard" element={<CustomerStorageBooking />} />
+              <Route path="/dashboard" element={<CustomerDashboard />} />
               <Route path="/unknown-storage" element={<CustomerStorageBooking />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/my-units" element={<CustomerMyUnits />} />
