@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { CustomerPortalContext } from "../context/CustomerPortalContext";
 import { useLanguage } from "../context/LanguageContext";
 import { appUrl, siteUrl } from "../config/portals";
 import { BrandMark } from "./BrandLogo";
@@ -58,13 +60,14 @@ function Footer({ expanded = false }) {
         [label("Về GoBox", "About GoBox"), siteUrl("/home#about")],
         [label("Giải pháp lưu trữ", "Storage solutions"), siteUrl("/home#storage-ideas")],
         [label("Hệ thống kho", "Locations"), siteUrl("/home#locations")],
-        [label("Hỏi đáp", "FAQ"), siteUrl("/home#faq")],
+        [label("Liên hệ", "Contact"), siteUrl("/contact")],
       ],
     },
     {
       title: label("Hỗ trợ", "Help"),
       links: [
-        [t("auth.help_center", "Trung tâm trợ giúp"), appUrl("/support")],
+        [t("auth.help_center", "Trung tâm trợ giúp"), appUrl("/help")],
+        [label("Gửi yêu cầu hỗ trợ", "Submit a request"), appUrl("/support")],
         [t("auth.terms_service", "Điều khoản dịch vụ"), appUrl("/login")],
         [t("auth.privacy_policy", "Chính sách bảo mật"), appUrl("/login")],
       ],
@@ -131,4 +134,7 @@ function Footer({ expanded = false }) {
   );
 }
 
-export default Footer;
+export default function PortalAwareFooter(props) {
+  const inPortal = useContext(CustomerPortalContext);
+  return inPortal ? null : <Footer {...props} />;
+}

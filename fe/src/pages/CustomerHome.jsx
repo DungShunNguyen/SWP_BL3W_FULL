@@ -4,7 +4,7 @@ import { useLanguage } from "../context/LanguageContext";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageBackground from "../components/PageBackground";
-import { HomeHero, HomeAbout, HomeSizes, HomeFacilities, HomeFaq } from "../components/HomeSections";
+import { HomeHero, HomeAbout, HomeSizes, HomeFacilities } from "../components/HomeSections";
 import HomeStorageIdeas from "../components/HomeStorageIdeas";
 
 export default function CustomerHome() {
@@ -23,7 +23,6 @@ export default function CustomerHome() {
         <HomeAbout label={label} />
         <HomeStorageIdeas label={label} />
         <HomeFacilities label={label} facilities={allFacilities} formatCurrency={formatCurrency} selection={facilitySelection} onSelect={setFacilitySelection} />
-        <HomeFaq label={label} facilities={allFacilities} onSelectFacility={(id) => setFacilitySelection({ city: "", selectedId: id })} />
       </main>
       <Footer expanded />
     </div>

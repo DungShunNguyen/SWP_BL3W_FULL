@@ -14,8 +14,11 @@ import { portals } from "../config/portals";
 
 // Eagerly loaded critical guest routes for instant response
 import CustomerHome from "../pages/CustomerHome";
+import ContactPage from "../pages/ContactPage";
 import AuthScene from "../pages/AuthScene";
+import AuthHandoff from "../pages/AuthHandoff";
 
+const CustomerDashboard = lazy(() => import("../pages/CustomerDashboard"));
 const CustomerStorageBooking = lazy(() => import("../pages/CustomerStorageBooking"));
 
 // Lazy-loaded customer routes (code-split on demand)
@@ -27,6 +30,10 @@ const CustomerReservationDetail = lazy(() => import("../pages/CustomerReservatio
 const CustomerAccessControl = lazy(() => import("../pages/CustomerAccessControl"));
 const CustomerStoragePass = lazy(() => import("../pages/CustomerStoragePass"));
 const CustomerSupport = lazy(() => import("../pages/CustomerSupport"));
+const HelpCenter = lazy(() => import("../pages/HelpCenter"));
+const BookingFlow = lazy(() => import("../pages/BookingFlow"));
+const StorageCatalog = lazy(() => import("../pages/StorageCatalog"));
+const StorageTypeDetail = lazy(() => import("../pages/StorageTypeDetail"));
 const CustomerMyUnits = lazy(() => import("../pages/CustomerMyUnits"));
 
 // Lazy-loaded staff portal
@@ -97,16 +104,26 @@ function AppRoutes() {
           <Route path="/" element={<Navigate to={window.location.origin === portals.app ? "/dashboard" : "/home"} replace />} />
           <Route path="/login" element={<GuestAuth />} />
           <Route path="/register" element={<GuestAuth />} />
+          {/* Receives the session from the home-page sign-in popup */}
+          <Route path="/auth-handoff" element={<AuthHandoff />} />
 
           {/* Public customer browsing */}
           <Route element={<CustomerLayouts />}>
             <Route path="/home" element={<CustomerHome />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route path="/storage-detail" element={<CustomerStorageDetail />} />
             <Route path="/support" element={<CustomerSupport />} />
+            {/* Public help centre; "Gửi yêu cầu" there leads to /support */}
+            <Route path="/help" element={<HelpCenter />} />
+            <Route path="/help/:topicId" element={<HelpCenter />} />
+            {/* Public booking flow (sign-in only at the payment step) and unit catalogue */}
+            <Route path="/booking" element={<BookingFlow />} />
+            <Route path="/storage" element={<StorageCatalog />} />
+            <Route path="/storage/:unitTypeId" element={<StorageTypeDetail />} />
 
             {/* Protected routes: require login (all roles: Customer, Staff, Manager, Admin) */}
             <Route element={<RequireAuth />}>
-              <Route path="/dashboard" element={<CustomerStorageBooking />} />
+              <Route path="/dashboard" element={<CustomerDashboard />} />
               <Route path="/unknown-storage" element={<CustomerStorageBooking />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/my-units" element={<CustomerMyUnits />} />

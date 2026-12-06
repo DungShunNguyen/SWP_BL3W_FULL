@@ -8,8 +8,11 @@ export function getPortalOrigins(origin, env = {}) {
   return { site: new URL(site).origin, app: new URL(app).origin };
 }
 
+// Pages served on the public site; everything else lives on the app host.
+export const PUBLIC_SITE_PATHS = ["/home", "/contact"];
+
 export function getPortalRedirect(location, origins) {
-  const publicPage = location.pathname === "/home" || (location.pathname === "/" && location.origin !== origins.app);
+  const publicPage = PUBLIC_SITE_PATHS.includes(location.pathname) || (location.pathname === "/" && location.origin !== origins.app);
   const targetOrigin = publicPage ? origins.site : origins.app;
   return location.origin !== targetOrigin
     ? `${targetOrigin}${location.pathname}${location.search}${location.hash}`
