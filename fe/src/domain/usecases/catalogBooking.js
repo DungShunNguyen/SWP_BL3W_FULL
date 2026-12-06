@@ -22,3 +22,9 @@ export function groupCatalogOffers(offers) {
 export function fitsStorage(volume, capacity) {
   return Number.isFinite(Number(volume)) && Number(volume) > 0 && Number(capacity) >= Number(volume);
 }
+
+// "Chọn kích thước" step: picking any unit is enough. The volume field only drives the recommendation
+// and a warning when it is larger than the chosen unit; it never blocks the customer.
+export function canLeaveSpaceStep(capacity) {
+  return Number(capacity) > 0;
+}

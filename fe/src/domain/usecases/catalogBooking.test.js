@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupCatalogOffers, fitsStorage } from './catalogBooking.js';
+import { groupCatalogOffers, fitsStorage, canLeaveSpaceStep } from './catalogBooking.js';
 const offer=(facility,id,rate,count=1)=>({type:{id},facility:{id:facility},count,fromRate:rate,units:Array.from({length:count},()=>({}))});
 test('catalog combines same type across facilities and uses lowest available price',()=>{
  const result=groupCatalogOffers([offer(1,1,900000,2),offer(2,1,850000),offer(1,2,1400000)]);
@@ -14,4 +14,8 @@ test('unavailable branch does not hide an available type; distinct types remain 
 test('small belongings can use a larger unit, but invalid or overflowing volume cannot proceed',()=>{
  assert.equal(fitsStorage('1',48),true);assert.equal(fitsStorage('48',48),true);
  for(const v of ['',0,-1,'abc',49])assert.equal(fitsStorage(v,48),false);
+});
+test('size step: any chosen unit is enough, whatever volume was typed',()=>{
+ assert.equal(canLeaveSpaceStep(15),true);assert.equal(canLeaveSpaceStep(7.5),true);
+ assert.equal(canLeaveSpaceStep(undefined),false);assert.equal(canLeaveSpaceStep(0),false);
 });
